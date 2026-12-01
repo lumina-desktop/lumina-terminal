@@ -1,0 +1,88 @@
+.Dd November 28, 2026
+.Dt LUMINA-TERMINAL 1
+.Os @PROJECT_VERSION@
+
+.Sh NAME
+.Nm lumina-terminal
+.Nd terminal emulator for the Lumina desktop.
+
+.Sh SYNOPSIS
+.Nm
+.Op Fl new-instance
+
+.Sh DESCRIPTION
+.Nm
+opens a terminal window.
+.Pp
+Only one
+.Nm
+process runs per user session. Starting the program again passes the
+request to the running process.
+
+.Sh OPTIONS
+.Bl -tag -width indent
+.It Fl new-instance
+Start a separate process instead of passing the request to the running one.
+.El
+
+.Sh KEYS
+.Bl -tag -width "Ctrl+Shift+Left/Right/Up/Down"
+.It Ctrl+Shift+T
+New tab.
+.It Ctrl+Shift+N
+New window.
+.It Shift+Left, Shift+Right
+Previous and next tab.
+.It Ctrl+Alt+Left, Ctrl+Alt+Right
+Move the tab.
+.It Ctrl+(, Ctrl+)
+Split the terminal side by side, or one above the other.
+.It Ctrl+Shift+Left/Right/Up/Down
+Move to the terminal on that side of a split view.
+.It Ctrl+Shift+W
+Close the terminal.
+.It Ctrl+Shift+H
+Detach the tab into a window of its own. Dragging a tab out of the
+tab row does the same. A tab that is dropped on another terminal
+window joins that window; the entry "Move Tab to Window" of the right
+click menu does the same without the mouse.
+.It Ctrl+Shift+C, Ctrl+Shift+V
+Copy and paste. Shift+Insert and the middle mouse button paste the
+mouse selection.
+.It Ctrl+Shift+F
+Find text in the scrollback.
+.It Shift+PageUp, Shift+PageDown, Shift+Up, Shift+Down
+Scroll.
+.It Ctrl++, Ctrl+-, Ctrl+Alt+0
+Larger, smaller and normal font size.
+.It Ctrl+Shift+K
+Clear the scrollback and reset the terminal.
+.It F11
+Full screen.
+.It Ctrl+Shift+,
+Settings.
+.It Ctrl+Shift+Q
+Quit. All windows are kept for the next start.
+.El
+.Pp
+Hold Shift to select text with the mouse while a program uses the mouse itself.
+The right mouse button opens a menu with all actions and the saved ssh targets.
+
+.Sh FILES
+.Bl -tag -width indent
+.It Pa ~/.config/lumina-desktop/lumina-terminal.conf
+Settings.
+.It Pa ~/.config/lumina-desktop/lumina-terminal-session.json
+The windows, tabs, split views and directories of the last time.
+They are opened again at the next start unless this is switched off
+in the settings.
+.It Pa ~/.lterm/
+Saved terminal history, when history saving is switched on in the settings.
+For every terminal a file ending in .log with everything the terminal
+showed (view it with less -R) and a file ending in .commands with the
+entered commands. The names hold the time, the host and the window, tab
+and pane number. The files are never deleted by the program.
+.El
+
+.Sh AUTHORS
+The Lumina Developers.

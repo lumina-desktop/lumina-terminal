@@ -1,0 +1,16 @@
+[Desktop Entry]
+Exec=lumina-terminal
+Icon=utilities-terminal
+Terminal=false
+Type=Application
+StartupNotify=true
+Categories=System;TerminalEmulator;
+Name=Lumina Terminal
+Comment=Terminal for Lumina
+Name[pt]=Terminal Lumina
+Name[sv]=Lumina Terminal
+Name[ru]=Терминал Lumina
+Name[zh_CN]=Lumina 终端
+Comment[sv]=Terminal för Lumina
+Comment[ru]=Терминал для Lumina
+Comment[zh_CN]=Lumina 终端
