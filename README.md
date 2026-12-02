@@ -4,6 +4,7 @@ Lumina Terminal is the terminal emulator of the Lumina desktop. It uses libvterm
 
 The license is the 3-clause BSD license. Refer to the `LICENSE` file.
 
+![](./images/terminal.png)
 ## Functions
 
 - Tabs, split views in two directions, and more than one window. You can move a tab into its own window or into a different window.
