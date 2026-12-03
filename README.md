@@ -109,6 +109,7 @@ lumina-terminal [-new-instance]
 | Ctrl+Shift+F | Find |
 | Shift+PageUp, Shift+PageDown, Shift+Up, Shift+Down | Scroll |
 | Ctrl++, Ctrl+-, Ctrl+Alt+0 | Larger, smaller, normal font size |
+| Ctrl+Wheel up / down | Larger, smaller font size |
 | Ctrl+Shift+K | Clear the scrollback and reset the terminal |
 | F11 | Full screen |
 | Ctrl+Shift+, | Settings |

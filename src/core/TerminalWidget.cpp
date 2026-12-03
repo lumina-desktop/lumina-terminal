@@ -9,6 +9,7 @@
 #include <QApplication>
 #include <QContextMenuEvent>
 #include <QFile>
+#include <QFontInfo>
 #include <QFontMetrics>
 #include <QIcon>
 #include <QInputMethodEvent>
@@ -443,6 +444,15 @@ void TerminalWidget::wheelEvent(QWheelEvent *event){
   if(steps == 0){ return; }
   int count = qAbs(steps);
 
+  if(event->modifiers() & Qt::ControlModifier){
+    //When the user holds Ctrl, the wheel changes the font size.
+    //Forward makes the font larger. Backward makes the font smaller.
+    TerminalOptions options = terminalOptions();
+    int size = QFontInfo(options.font).pointSize();
+    options.font.setPointSize(qMax(4, size + steps));
+    setTerminalOptions(options);
+    return;
+  }
   if(mouseGoesToProgram(event->modifiers())){
     QPoint point = event->position().toPoint();
     engine->sendMouseMove(rowAt(point), columnAt(point), event->modifiers());
