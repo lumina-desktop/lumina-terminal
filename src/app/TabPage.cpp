@@ -306,7 +306,7 @@ SplitNode TabPage::exportNode(QWidget *widget) const{
   if(terminal != nullptr){
     terminal->refreshSessionInfo();
     node.directory = terminal->sessionInfo()->localDirectory();
-    node.sshCommand = terminal->sessionInfo()->sshCommand();
+    node.command = terminal->sessionInfo()->runningCommand();
     //The saved directory of this terminal did not exist when the program started.
     //Keep the saved directory while the shell stays in the home directory.
     QString missingDirectory = terminal->property(missingDirectoryProperty).toString();
@@ -343,11 +343,11 @@ void TabPage::makeCurrent(TerminalWidget *terminal){
   }
 }
 
-TerminalWidget* TabPage::createTerminal(const QString &directory, const QString &sshCommand){
+TerminalWidget* TabPage::createTerminal(const QString &directory, const QString &command){
   TerminalWidget *terminal = new TerminalWidget(TerminalFactory::options(settings, this->palette()));
-  //If a terminal was in an ssh session, the program writes the command on its command line.
-  //The program does not run the command. The user decides whether to connect again.
-  if(!sshCommand.isEmpty()){ terminal->setInitialInput(sshCommand.toUtf8()); }
+  //If a program was in operation in the terminal (examples: ssh, top), the program writes its command
+  //on the command line. The program does not run the command. The user decides whether to start it again.
+  if(!command.isEmpty()){ terminal->setInitialInput(command.toUtf8()); }
   terminal->setProperty("paneNumber", nextPaneNumber);
   nextPaneNumber++;
   updateHistoryLogger(terminal);
@@ -363,14 +363,14 @@ TerminalWidget* TabPage::createTerminal(const QString &directory, const QString 
 }
 
 TerminalWidget* TabPage::restoreTerminal(const SplitNode &node){
-  TerminalWidget *terminal = createTerminal(node.directory, node.sshCommand);
+  TerminalWidget *terminal = createTerminal(node.directory, node.command);
   if(node.directory.isEmpty() || QDir(node.directory).exists()){ return terminal; }
   //The saved directory does not exist at this time. For example, its drive is not attached.
   //The shell is in the home directory.
   terminal->setProperty(missingDirectoryProperty, node.directory);
   //The program does not run the command. The user runs the command when the directory is available.
-  //An ssh command has priority, because the terminal types only one command.
-  if(node.sshCommand.isEmpty()){ terminal->setInitialInput("cd " + quotedForShell(node.directory).toUtf8()); }
+  //A saved command has priority, because the terminal types only one command.
+  if(node.command.isEmpty()){ terminal->setInitialInput("cd " + quotedForShell(node.directory).toUtf8()); }
   return terminal;
 }
 

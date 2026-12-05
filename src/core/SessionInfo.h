@@ -68,6 +68,9 @@ public:
 	bool isRemote() const;
 	//The command line of the ssh program that is in operation. The value is empty when there is no ssh program.
 	QString sshCommand() const;
+	//The command line of the program that owns the terminal (examples: "top", "ssh host", "vim notes.txt").
+	//The value is empty when the shell of the terminal waits for a command.
+	QString runningCommand() const;
 	//True while the values come from shell integration.
 	bool hasShellIntegration() const;
 
@@ -94,6 +97,9 @@ public:
 	static int hostHue(const QString &host);
 	//This function joins arguments into one command line. A shell reads this line as the same arguments.
 	static QString quoteArguments(const QStringList &arguments);
+	//This function gives the command line that the terminal can type to start a program again.
+	//The result is empty when it is not safe or not possible to type the arguments.
+	static QString commandLine(const QStringList &arguments);
 	//This function compares host names without their domain. Example: "apollo" equals "apollo.example.org".
 	static bool sameHost(const QString &first, const QString &second);
 
@@ -122,6 +128,7 @@ private:
 	QString currentDirectory;
 	QString currentLocalDirectory;
 	QString currentSshCommand;
+	QString currentRunningCommand;
 	bool currentRoot;
 	bool currentRemote;
 	bool currentIntegration;

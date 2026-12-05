@@ -29,6 +29,7 @@ QString SessionInfo::localDirectory() const{ return currentLocalDirectory; }
 bool SessionInfo::isRoot() const{ return currentRoot; }
 bool SessionInfo::isRemote() const{ return currentRemote; }
 QString SessionInfo::sshCommand() const{ return currentSshCommand; }
+QString SessionInfo::runningCommand() const{ return currentRunningCommand; }
 bool SessionInfo::hasShellIntegration() const{ return currentIntegration; }
 
 void SessionInfo::setLocalHostName(const QString &name){
@@ -94,6 +95,9 @@ void SessionInfo::update(const ProcessDetails &shell, const ProcessDetails &fore
   bool directoryIsLocal = true;
   QString newSshCommand;
   bool sshRoot = false;
+  //A program that is not the shell of the terminal owns the terminal. Keep its command line for a restart.
+  QString newRunningCommand;
+  if(!atShell){ newRunningCommand = commandLine(foreground.arguments); }
   if(foreground.programName == "ssh"){
     QString sshUser;
     QString sshHost;
@@ -169,13 +173,14 @@ void SessionInfo::update(const ProcessDetails &shell, const ProcessDetails &fore
 
   bool same = (newHost == currentHost && newUser == currentUser && newDirectory == currentDirectory
       && newLocalDirectory == currentLocalDirectory && newSshCommand == currentSshCommand
-      && newRoot == currentRoot && newRemote == currentRemote && integrationValid == currentIntegration);
+      && newRunningCommand == currentRunningCommand && newRoot == currentRoot && newRemote == currentRemote && integrationValid == currentIntegration);
   if(same){ return; }
   currentHost = newHost;
   currentUser = newUser;
   currentDirectory = newDirectory;
   currentLocalDirectory = newLocalDirectory;
   currentSshCommand = newSshCommand;
+  currentRunningCommand = newRunningCommand;
   currentRoot = newRoot;
   currentRemote = newRemote;
   currentIntegration = integrationValid;
@@ -285,6 +290,20 @@ QString SessionInfo::quoteArguments(const QStringList &arguments){
     }
   }
   return words.join(' ');
+}
+
+QString SessionInfo::commandLine(const QStringList &arguments){
+  if(arguments.isEmpty() || arguments.first().isEmpty()){ return QString(); }
+  //The system starts a login shell with a name such as "-bash". A shell cannot run that name.
+  if(arguments.first().startsWith('-')){ return QString(); }
+  //The terminal types the command line into the shell. A control character (examples: new line, tab)
+  //in that text can run the command or change the text. Do not keep such a command line.
+  for(const QString &argument : arguments){
+    for(QChar character : argument){
+      if(character.unicode() < 0x20 || character.unicode() == 0x7f){ return QString(); }
+    }
+  }
+  return quoteArguments(arguments);
 }
 
 bool SessionInfo::sameHost(const QString &first, const QString &second){

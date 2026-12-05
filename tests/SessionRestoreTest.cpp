@@ -42,6 +42,8 @@ private slots:
 	void restoreCanBeSwitchedOff();
 	void changesAreSavedByThemselves();
 	void sshCommandIsTypedButNotRun();
+	void oldSshKeyIsRead();
+	void runningProgramIsSavedAndTypedAgain();
 
 private:
 	QTemporaryDir *directory;
@@ -92,7 +94,7 @@ void SessionRestoreTest::layoutSurvivesJson(){
   left.directory = "/home/user/one";
   SplitNode top;
   top.directory = "/srv/two";
-  top.sshCommand = "ssh -p 2222 admin@zeus";
+  top.command = "ssh -p 2222 admin@zeus";
   SplitNode bottom;
   bottom.directory = "/tmp";
   SplitNode right;
@@ -133,7 +135,7 @@ void SessionRestoreTest::layoutSurvivesJson(){
   QCOMPARE(readRoot.terminalCount(), 3);
   QCOMPARE(readRoot.children[0].directory, QString("/home/user/one"));
   QVERIFY(!readRoot.children[1].sideBySide);
-  QCOMPARE(readRoot.children[1].children[0].sshCommand, QString("ssh -p 2222 admin@zeus"));
+  QCOMPARE(readRoot.children[1].children[0].command, QString("ssh -p 2222 admin@zeus"));
   QCOMPARE(readRoot.children[1].children[1].directory, QString("/tmp"));
   QVERIFY(read.windows[0].tabs[1].root.isTerminal);
   QCOMPARE(read.windows[0].tabs[1].root.directory, QString("/etc"));
@@ -298,7 +300,7 @@ void SessionRestoreTest::missingDirectoryWithSshCommand(){
   //If the terminal also has a saved ssh command, the program types only the ssh command.
   SplitNode gone;
   gone.directory = "/this/directory/does/not/exist";
-  gone.sshCommand = "echo connected-$((6+6))";
+  gone.command = "echo connected-$((6+6))";
   TabPage page(settings, gone);
   page.resize(900, 400);
   page.show();
@@ -462,7 +464,7 @@ void SessionRestoreTest::sshCommandIsTypedButNotRun(){
   WindowLayout windowLayout;
   TabLayout tab;
   tab.root.directory = QDir::tempPath();
-  tab.root.sshCommand = "echo connected-$((6+6))";
+  tab.root.command = "echo connected-$((6+6))";
   windowLayout.tabs << tab;
   SessionLayout layout;
   layout.windows << windowLayout;
@@ -481,6 +483,56 @@ void SessionRestoreTest::sshCommandIsTypedButNotRun(){
   //The Enter key runs the command and starts the connection.
   terminal->writeInput("\n");
   QVERIFY(QTest::qWaitFor([terminal](){ return terminal->screenText().contains("connected-12"); }, 5000));
+}
+
+void SessionRestoreTest::oldSshKeyIsRead(){
+  //Older versions of the program saved an ssh command with the key "ssh".
+  QJsonObject oldObject;
+  oldObject["type"] = "terminal";
+  oldObject["directory"] = "/tmp";
+  oldObject["ssh"] = "ssh admin@zeus";
+  QCOMPARE(SplitNode::fromJson(oldObject).command, QString("ssh admin@zeus"));
+
+  SplitNode node;
+  node.directory = "/tmp";
+  node.command = "top -d 5";
+  QJsonObject newObject = node.toJson();
+  QCOMPARE(newObject["command"].toString(), QString("top -d 5"));
+  QVERIFY(!newObject.contains("ssh"));
+  QCOMPARE(SplitNode::fromJson(newObject).command, QString("top -d 5"));
+}
+
+void SessionRestoreTest::runningProgramIsSavedAndTypedAgain(){
+  QTemporaryDir work;
+  SplitNode start;
+  start.directory = work.path();
+  SplitNode saved;
+  {
+    TabPage page(settings, start);
+    page.resize(900, 400);
+    page.show();
+    TerminalWidget *terminal = page.currentTerminal();
+    QVERIFY(waitForShell(terminal));
+    //The shell waits for a command. The page saves no command.
+    QVERIFY(page.exportLayout().command.isEmpty());
+    //This program stays in operation, as "top" does.
+    terminal->writeInput("sleep 300\n");
+    QVERIFY(QTest::qWaitFor([&page](){ return !page.exportLayout().command.isEmpty(); }, 5000));
+    saved = page.exportLayout();
+    QCOMPARE(saved.command, QString("sleep 300"));
+    QCOMPARE(savedDirectory(saved), canonical(work.path()));
+  }
+
+  //The next start: the command is on the command line of a new shell. The shell did not run the command.
+  TabPage page(settings, saved);
+  page.resize(900, 400);
+  page.show();
+  TerminalWidget *terminal = page.currentTerminal();
+  QVERIFY(QTest::qWaitFor([terminal](){ return terminal->screenText().contains("sleep 300"); }, 5000));
+  QTest::qWait(400);
+  QVERIFY(terminal->isIdle());
+  QVERIFY(page.exportLayout().command.isEmpty());
+  QCOMPARE(savedDirectory(page.exportLayout()), canonical(work.path()));
 }
 
 QTEST_MAIN(SessionRestoreTest)

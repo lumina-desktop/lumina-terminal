@@ -29,7 +29,7 @@ bool SessionStore::save(const SessionLayout &layout) const{
   QDir().mkpath(QFileInfo(path).absolutePath());
   QSaveFile file(path);
   if(!file.open(QIODevice::WriteOnly)){ return false; }
-  //The file contains directories and ssh commands. Only the owner of the file can read it and write it.
+  //The file contains directories and command lines. Only the owner of the file can read it and write it.
   file.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
   file.write(QJsonDocument(layout.toJson()).toJson(QJsonDocument::Indented));
   return file.commit();

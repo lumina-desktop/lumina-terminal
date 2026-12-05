@@ -9,6 +9,7 @@
 //  - the tabs of each window
 //  - the split views in each tab
 //  - the directory of each terminal
+//  - the command that was in operation in each terminal
 //  The description is plain data. The program can write it to JSON and read it from JSON.
 //  The windows make the description when the program saves the session.
 //  At the next start, the program makes the windows again from the description.
@@ -26,7 +27,7 @@ struct SplitNode{
 
 	// --- The data of a terminal. ---
 	QString directory;   //The directory in which the program starts the shell of the terminal again.
-	QString sshCommand;  //The ssh command that was in operation. The text is empty if there was no ssh command.
+	QString command;     //The command that was in operation (examples: "top", "ssh host"). The text is empty if the shell waited for a command.
 
 	// --- The data of a split. ---
 	bool sideBySide = true;    //If true, the children are side by side. If false, one child is above the other.

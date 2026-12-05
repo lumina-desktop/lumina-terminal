@@ -9,7 +9,7 @@ The license is the 3-clause BSD license. Refer to the `LICENSE` file.
 
 - Tabs, split views in two directions, and more than one window. You can move a tab into its own window or into a different window.
 - Session restore. At the next start, the program opens the windows, tabs, split views and directories of the last session again.
-  - If a terminal was in an ssh session, the program types the ssh command on the command line. The program does not run the command.
+  - If a program was in operation in a terminal (for example `ssh`, `top` or `vim`), the program types its command on the command line. The program does not run the command.
   - If a saved directory does not exist at the start (for example, a removable drive is not attached), the shell starts in the home directory. The program types `cd <directory>` on the command line and keeps the directory in the session file.
 - Identity colors:
   - In a root prompt, the user name and the `#` character are red. A red frame shows a root terminal.
@@ -138,6 +138,8 @@ Without shell integration, the program reads the local processes and the prompt 
 ## Known limits
 
 - Wayland does not let a program set or read the position of its windows. Session restore does not restore window positions.
-- The program does not restore the scrollback text or the programs that were in operation.
+- The program does not restore the scrollback text. It does not start the programs that were in operation again. It only types their commands.
+- For a pipeline (for example `dmesg | less`), session restore types only the first command of the pipeline.
+- Session restore does not type a command that contains a control character, for example a new line in an argument.
 - The program has no translation files at this time.
 - The keyboard shortcuts are not configurable at this time.

@@ -99,7 +99,7 @@ private:
 	void updateActiveIndicators();
 	void setup();
 	void makeCurrent(TerminalWidget *terminal);
-	TerminalWidget* createTerminal(const QString &directory, const QString &sshCommand = QString());
+	TerminalWidget* createTerminal(const QString &directory, const QString &command = QString());
 	//This function creates the terminal of a saved layout.
 	//If the saved directory does not exist, the shell starts in the home directory.
 	//Then the function writes a "cd" command to the saved directory on the command line.

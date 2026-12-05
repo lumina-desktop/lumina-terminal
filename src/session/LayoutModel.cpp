@@ -16,7 +16,7 @@ QJsonObject SplitNode::toJson() const{
   if(isTerminal){
     object["type"] = "terminal";
     object["directory"] = directory;
-    if(!sshCommand.isEmpty()){ object["ssh"] = sshCommand; }
+    if(!command.isEmpty()){ object["command"] = command; }
     return object;
   }
   object["type"] = "split";
@@ -35,7 +35,9 @@ SplitNode SplitNode::fromJson(const QJsonObject &object){
   if(object["type"].toString() != "split"){
     node.isTerminal = true;
     node.directory = object["directory"].toString();
-    node.sshCommand = object["ssh"].toString();
+    node.command = object["command"].toString();
+    //Older versions of the program saved only ssh commands, with the key "ssh".
+    if(node.command.isEmpty()){ node.command = object["ssh"].toString(); }
     return node;
   }
   node.isTerminal = false;

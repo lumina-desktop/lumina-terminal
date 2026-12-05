@@ -27,6 +27,8 @@ private slots:
 	void localRootProgram();
 	void sshFromCommandLine();
 	void sshAsRootUser();
+	void commandLineForRestart();
+	void runningCommandOfForegroundProgram();
 	void rootOverSshFromPrompt();
 	void promptIsRememberedWhileCommandRuns();
 	void promptIsIgnoredAtLocalShell();
@@ -200,6 +202,52 @@ void SessionInfoTest::sshFromCommandLine(){
   //The session does not know the directory on the remote host. The session keeps the local directory for a restart.
   QVERIFY(session.workingDirectory().isEmpty());
   QCOMPARE(session.localDirectory(), QString("/home/q5/work"));
+}
+
+void SessionInfoTest::commandLineForRestart(){
+  QCOMPARE(SessionInfo::commandLine(QStringList() << "top"), QString("top"));
+  QCOMPARE(SessionInfo::commandLine(QStringList() << "vim" << "my notes.txt"), QString("vim 'my notes.txt'"));
+  QCOMPARE(SessionInfo::commandLine(QStringList() << "/usr/bin/watch" << "-n" << "1" << "date"), QString("/usr/bin/watch -n 1 date"));
+  //An empty argument stays an argument.
+  QCOMPARE(SessionInfo::commandLine(QStringList() << "grep" << "" << "file"), QString("grep '' file"));
+  //The process has no arguments that the program can read.
+  QVERIFY(SessionInfo::commandLine(QStringList()).isEmpty());
+  //A login shell.
+  QVERIFY(SessionInfo::commandLine(QStringList() << "-bash").isEmpty());
+  //The shell runs the text when the terminal types a new line. A tab starts the completion of the shell.
+  QVERIFY(SessionInfo::commandLine(QStringList() << "sh" << "-c" << "echo one\necho two").isEmpty());
+  QVERIFY(SessionInfo::commandLine(QStringList() << "echo" << "one\ttwo").isEmpty());
+}
+
+void SessionInfoTest::runningCommandOfForegroundProgram(){
+  SessionInfo session;
+  session.setLocalHostName("apollo");
+  ProcessDetails shell = makeProcess(100, "q5", 1000, QStringList() << "/bin/bash", "/home/q5/work");
+  session.update(shell, shell, "[q5@apollo work]$ ");
+  QVERIFY(session.runningCommand().isEmpty());
+
+  QSignalSpy spy(&session, &SessionInfo::changed);
+  ProcessDetails top = makeProcess(200, "q5", 1000, QStringList() << "top" << "-d" << "5", "/home/q5/work");
+  session.update(shell, top, "top - 10:00:00 up 1 day");
+  QCOMPARE(session.runningCommand(), QString("top -d 5"));
+  QVERIFY(session.sshCommand().isEmpty());
+  QVERIFY(!session.isRemote());
+  QCOMPARE(session.localDirectory(), QString("/home/q5/work"));
+  QCOMPARE(spy.count(), 1);
+
+  //An ssh program is also a running command.
+  ProcessDetails ssh = makeProcess(300, "q5", 1000, QStringList() << "ssh" << "admin@zeus", "/home/q5/work");
+  session.update(shell, ssh, "");
+  QCOMPARE(session.runningCommand(), QString("ssh admin@zeus"));
+  QCOMPARE(session.sshCommand(), QString("ssh admin@zeus"));
+
+  //The program stopped. The shell waits for a command.
+  session.update(shell, shell, "[q5@apollo work]$ ");
+  QVERIFY(session.runningCommand().isEmpty());
+
+  //The program cannot read the foreground process. The session uses the shell.
+  session.update(shell, ProcessDetails(), "");
+  QVERIFY(session.runningCommand().isEmpty());
 }
 
 void SessionInfoTest::sshAsRootUser(){
